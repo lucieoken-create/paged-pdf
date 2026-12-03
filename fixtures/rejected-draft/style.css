@@ -1,0 +1,284 @@
+/* REJECTED DRAFT. Kept unfixed as a test fixture: scripts/selftest.py asserts
+   that the checks fail on it. Do not start a book from this file. Start from
+   example/style.css. */
+
+/* ===========================================================================
+   A paged book for print. A5, 148 x 210 mm.
+
+   TYPE SYSTEM — four faces, each with exactly one job. If you cannot say in
+   one short phrase what a face is for, you have one face too many.
+
+     Display   headline numerals and the cover. Never body text.
+     Text      every sentence in the book. Never a label.
+     Sign      labels, times, data, the running head and foot. Caps, tracked.
+     Note      the one editorial aside voice. Italic, sparing.
+
+   Sizes live in the token block below and nowhere else. No fractional
+   multipliers anywhere in this file: `font-size: .92em` is how a book ends up
+   with eleven sizes between 8 and 10 points, none of them a decision.
+
+   THE ONE GRID — every label/value component in the book shares the same two
+   columns. A label starts at 0. A value starts at --val. There is no second
+   opinion. --val must equal --lbl + --gut; audit.py proves it on the rendered
+   page rather than trusting the arithmetic here.
+
+   BLEED — a tinted or ruled box may run wider than the column, but the text
+   inside it must still begin on the column edge. So the box bleeds by exactly
+   its own padding: negative margin out, equal padding back in. A box with a
+   border subtracts the border width too. Any other number and the text comes
+   along with the tint, which is the wobble a reader sees and cannot name.
+   =========================================================================== */
+
+:root{
+  /* page */
+  --pw:148mm; --ph:210mm;
+  --mt:13mm; --mb:11mm; --mx:14mm;
+
+  /* the one grid */
+  --lbl:25mm;          /* label column width */
+  --gut:4mm;           /* gutter */
+  --val:29mm;          /* value axis = --lbl + --gut. Keep them in step. */
+
+  /* bleed arithmetic */
+  --bleed:3.5mm;       /* how far a tint runs past the column */
+  --rulew:1.6mm;       /* the thick accent rule on a callout */
+  --inset:5.1mm;       /* = --rulew + --bleed */
+  --bw:.8pt;           /* hairline border */
+  --pbleed:calc(var(--bleed) + var(--bw));
+
+  /* type sizes — the complete set. Adding one is a decision, not a tweak. */
+  --fs-micro:6.3;
+  --fs-label:6.8;
+  --fs-small:7.4;
+  --fs-body:8;
+  --fs-data:7;
+  --fs-lead:9.5;
+  --fs-h3:9;
+  --fs-h2:13;
+  --fs-display:34;
+
+  /* vertical rhythm */
+  --lh-body:1.45;
+  --sp-row:2mm;
+  --sp-blk:3.4mm;
+  --sp-head:3.4mm;  /* furniture gap. Tiers never touch this. */
+
+  /* colour */
+  --ink:#1b2a2e;
+  --mid:#5a6b70;
+  --faint:#9aa8ab;
+  --accent:#1f5f6b;
+  --warm:#b2763a;
+  --tint:#eef2f1;
+  --paper:#fbfaf7;
+  --rule:#c9d2d1;
+}
+
+/* Density tiers change VERTICAL RHYTHM ONLY. Type size is constant book-wide.
+   A page that will not fit gets less air or less copy — never smaller text. */
+.tight   { --sp-row:1.4mm; --sp-blk:2.8mm; --lh-body:1.34; }
+.tighter { --sp-row:1mm;   --sp-blk:2.2mm; --lh-body:1.26; }
+.tightest{ --sp-row:.8mm;  --sp-blk:1.9mm; --lh-body:1.22; }
+
+@page{ size:148mm 210mm; margin:0; }
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ background:#e8e6e1; }
+body{
+  font-family:'Text',Georgia,serif;
+  font-size:calc(var(--fs-body) * 1pt);
+  line-height:var(--lh-body);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* --------------------------------------------------------------- the sheet */
+.page{
+  position:relative;
+  width:var(--pw); height:var(--ph);
+  padding:var(--mt) var(--mx) var(--mb);
+  background:var(--paper);
+  display:flex; flex-direction:column;
+  overflow:hidden;              /* so scrollHeight exceeds clientHeight, which
+                                   is how render.py sees an overflow at all */
+  page-break-after:always; break-after:page;
+}
+.page:last-child{ page-break-after:auto; break-after:auto; }
+
+/* screen only: stack the sheets with a gap. Print ignores all of this. */
+@media screen{
+  body{ display:flex; flex-direction:column; align-items:center; gap:10mm;
+        padding:10mm 0; }
+  .page{ box-shadow:0 2px 14px rgba(0,0,0,.14); }
+}
+
+.body{ flex:1; min-height:0; overflow:hidden; }
+
+/* running head and foot. Fixed height, so every page's type area is identical
+   and `first` in consistency.py is the same number on all of them. */
+.rh{
+  height:5.5mm; flex:none;
+  display:flex; justify-content:space-between; align-items:baseline;
+  border-bottom:var(--bw) solid var(--rule);
+  margin-bottom:var(--sp-head);
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:.14em; text-transform:uppercase; color:var(--faint);
+}
+.rf{
+  height:4.5mm; flex:none;
+  display:flex; justify-content:space-between; align-items:baseline;
+  border-top:var(--bw) solid var(--rule);
+  padding-top:1.6mm;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt);
+  letter-spacing:.12em; text-transform:uppercase; color:var(--faint);
+}
+
+/* ------------------------------------------------------------------- blocks */
+.band{
+  margin-inline:calc(-1 * var(--bleed));
+  padding:1.8mm var(--bleed);
+  background:var(--accent); color:var(--paper);
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:.2em; text-transform:uppercase;
+  display:flex; justify-content:space-between;
+}
+.band + *{ margin-top:var(--sp-blk); }
+
+h2{
+  font-family:'Display',Georgia,serif; font-weight:400;
+  font-size:calc(var(--fs-h2) * 1pt); line-height:1.1;
+  margin-bottom:1.4mm;
+}
+h3{
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-h3) * 1pt);
+  font-weight:600; letter-spacing:.02em; margin-bottom:1mm;
+}
+.lead{
+  font-size:calc(var(--fs-lead) * 1pt); line-height:1.34;
+  color:var(--mid); margin-bottom:var(--sp-blk);
+}
+p + p{ margin-top:1.6mm; }
+
+/* THE SHARED ROW. Three components used to compute three different label
+   widths. They are one component now, so they cannot drift apart again. */
+.rows{ display:block; }
+.rows .row{
+  display:flex; align-items:baseline;
+  padding-block:calc(var(--sp-row) / 2);
+}
+.rows .row + .row{ border-top:var(--bw) solid var(--rule); }
+.rows .k{
+  /* basis is --val, not --lbl: the gutter is padding inside this box, so the
+     text occupies --lbl and the value starts at --val. Give it --lbl here and
+     the value axis moves 4mm left of where the schedule puts it. */
+  flex:0 0 var(--val); max-width:var(--val);
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:.1em; text-transform:uppercase; color:var(--mid);
+  padding-right:var(--gut);
+}
+.rows .v{ flex:1 1 auto; min-width:0; font-size:calc(var(--fs-small) * 1pt); }
+.rows + *{ margin-top:var(--sp-blk); }
+
+/* the schedule. table-layout:fixed, because `auto` lets one wide cell widen
+   the first column and drag the value axis off the grid. */
+.sched{
+  width:100%; border-collapse:collapse; table-layout:fixed;
+  margin-bottom:var(--sp-blk);
+}
+.sched col.t{ width:var(--val); }
+.sched td{
+  padding-block:calc(var(--sp-row) / 2); vertical-align:baseline;
+  border-top:var(--bw) solid var(--rule);
+}
+.sched tr:first-child td{ border-top:none; }
+.sched td.t{
+  padding-right:var(--gut);
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-data) * 1pt);
+  letter-spacing:.06em; color:var(--mid); white-space:nowrap;
+}
+.sched td.p{ font-size:calc(var(--fs-small) * 1pt); }
+
+.tag{
+  display:inline-block; margin-left:1.4mm; padding:.3mm 1.1mm;
+  background:var(--warm); color:var(--paper);
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt);
+  letter-spacing:.14em; text-transform:uppercase; vertical-align:.4mm;
+}
+
+/* a callout bleeds by rule + padding, so its text still starts at x=0 */
+.callout{
+  margin-inline:calc(-1 * var(--inset));
+  padding:2.6mm var(--inset) 2.6mm var(--bleed);
+  border-left:var(--rulew) solid var(--accent);
+  background:var(--tint);
+  margin-block:var(--sp-blk);
+}
+.callout h3{ color:var(--accent); }
+.callout p{ font-size:calc(var(--fs-small) * 1pt); }
+
+/* a bordered panel subtracts its border width as well as its padding */
+.panel{
+  margin-inline:calc(-1 * var(--pbleed));
+  padding:2.4mm var(--bleed);
+  border:var(--bw) solid var(--rule);
+  margin-block:var(--sp-blk);
+}
+
+/* what-to-wear: a label/value pair, so it rides the same grid as everything */
+.wear{
+  margin-inline:calc(-1 * var(--bleed));   /* rules top and bottom only, so no
+                                              border width to subtract here */
+  padding:2.2mm var(--bleed);
+  border-top:var(--bw) solid var(--warm);
+  border-bottom:var(--bw) solid var(--warm);
+  margin-block:var(--sp-blk);
+  display:flex; align-items:baseline;
+}
+.wear .lab{
+  flex:0 0 var(--val); max-width:var(--val); padding-right:var(--gut);
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:.1em; text-transform:uppercase; color:var(--warm);
+}
+.wear .txt{ flex:1 1 auto; min-width:0; font-size:calc(var(--fs-small) * 1pt); }
+
+/* Declared last so it beats the density tiers: a page's first block never
+   carries a leading gap, because every page must begin its content at the
+   same y. consistency.py is what noticed this in the first place. */
+.body > :first-child{ margin-top:0; padding-top:0; }
+
+/* U+2192 is missing from most text faces and Chromium substitutes it from an
+   unrelated font without a word. Every arrow in the book comes from the one
+   face that has the glyph. */
+.arw{
+  font-family:'Sign',sans-serif; font-style:normal; font-weight:400;
+  font-size:inherit;        /* .94em "looked better" and bought an eleventh
+                               type size. Inherit, and the arrow stays on the
+                               size scale it was set in. */
+  padding:0 .12em;
+}
+
+/* ------------------------------------------------------------------- cover */
+.cover{ justify-content:space-between; background:var(--ink); color:var(--paper); }
+.cover .kicker{
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:.3em; text-transform:uppercase; color:var(--warm);
+}
+.cover h1{
+  font-family:'Display',Georgia,serif; font-weight:400;
+  font-size:calc(var(--fs-display) * 1pt); line-height:.98;
+  letter-spacing:-.01em;
+}
+.cover .sub{ font-size:calc(var(--fs-lead) * 1pt); color:var(--rule); }
+.cover .foot{
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt);
+  letter-spacing:.2em; text-transform:uppercase; color:var(--faint);
+  border-top:var(--bw) solid rgba(255,255,255,.26); padding-top:2mm;
+  display:flex; justify-content:space-between;
+}
+.rule-x{ height:var(--bw); background:var(--warm); margin-block:3mm; }
+
+.orn{
+  text-align:center; color:var(--faint); letter-spacing:.5em;
+  font-size:calc(var(--fs-small) * 1pt); margin-top:var(--sp-blk);
+}

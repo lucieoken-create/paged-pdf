@@ -1,0 +1,24 @@
+{
+  "html": "book.html",
+  "pdf": "book.pdf",
+  "source": "source.md",
+  "png": "out/pages",
+  "contact": "out/contact.png",
+
+  "page": ".page",
+  "body": ".body",
+  "head": ".rh",
+  "foot": ".rf",
+
+  "bleed": ".band,.callout,.panel,.wear",
+  "ignore": ".cover,.cover *",
+  "skip_first": true,
+
+  "axes": {
+    "label": ".rows .k, .sched td.t, .wear .lab",
+    "value": ".rows .v, .sched td.p, .wear .txt"
+  },
+  "max_sizes": 14,
+  "min_fill": 0.6,
+  "fonts": ["YoungSerif", "WorkSans", "NationalPark", "CrimsonPro"]
+}
