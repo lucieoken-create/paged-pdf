@@ -1,0 +1,306 @@
+/* ===========================================================================
+   Spain — Madrid, a Grand Prix, then Barcelona. A5, built for print.
+   A third look on the same rules as looks/san-luis and looks/london.
+
+   TYPE SYSTEM. Four families, each with exactly one job.
+
+     Sign      TG Heros Condensed   labels, headings, running head and foot,
+                                    chapter and cover titles. Caps.
+     Display   Lora                 day titles (medium) and one aside voice (italic)
+     Text      IBM Plex Sans        every sentence in the book
+     Data      Space Mono           times, phone numbers, standings, page numbers
+
+   Every file is a static TrueType font. Chromium writes any other kind into
+   the PDF as drawn shapes instead of type.
+
+   THE ONE GRID. A label starts at 0, a value starts at --val, on every page.
+   Anything that sits inside a panel or a frame steps in by --pad-box. Those
+   are the only three places a line of type may start.
+   TWO EDGES. Rules, panels, frames and strips start and end on the column.
+   Only a callout runs wider, and it bleeds out by exactly what it pads back
+   in, so its text stays on the label axis.
+   WHOLE PIXELS, VERTICALLY. Every line-height, margin, padding and height
+   down the page is a whole number of px (1px = 0.75pt on paper).
+   A DARK PAGE IS THE SAME PAGE. .dark changes colour tokens and nothing else.
+   =========================================================================== */
+
+:root{
+  /* sheet */
+  --pw:148mm; --ph:210mm; --mx:10.5mm;
+  --head:60px;              /* running head, to the bottom of its rule */
+  --sp-head:16px;           /* rule to first block. No density tier touches this. */
+  --body:661px;             /* height of the type area */
+
+  /* the one grid */
+  --lbl:25mm; --gut:4mm; --val:29mm;
+  --pad-box:5mm;            /* inner padding of anything that sits on the column */
+  --rulew:6px;              /* accent bar down a callout's left side */
+  --bleed:14px;             /* how far a callout runs past the column */
+  --inset:20px;             /* = --rulew + --bleed */
+  --bw:1px;
+  --chk:5px;                /* one checker square */
+
+  /* type sizes, in points. The complete set. */
+  --fs-micro:6.3;  --fs-label:6.8;  --fs-data:7;   --fs-small:7.4;  --fs-body:8;
+  --fs-name:8.5;   --fs-lead:9.5;   --fs-driver:11.5; --fs-tile:15; --fs-day:20;
+  --fs-chap:22;    --fs-ghost:34;   --fs-chapghost:56;
+  --fs-cover:39;   --fs-coversub:15; --fs-coverdate:8.5;
+
+  /* tracking steps */
+  --tr-1:.13em; --tr-2:.16em; --tr-3:.18em; --tr-4:.20em; --tr-5:.22em; --tr-6:.30em;
+
+  /* vertical rhythm, in whole px. These three are all a density tier may change. */
+  --lh-body:15px; --sp-row:5px; --sp-blk:11px;
+
+  /* fixed colour */
+  --burgundy:#651d2a; --red:#c21f30; --gold:#e4a11b; --cream:#f7edea;
+}
+
+/* Colour tokens for a light page ... */
+.page{
+  --paper:#fbf7ef;  --ink:#252126;   --soft:#4a4145;   --mid:#6e6668;
+  --accent:#651d2a; --kick:#c21f30;  --title:#651d2a;  --lead:#6e6668;
+  --rule:#e0d5c6;   --rule-strong:#252126; --frame:#651d2a; --tint:#f3e9dd;
+  --day-rule:#edc679; --ghost:#f1e7da; --ghost-mon:#e0d5c6;
+  --lab-a:#c21f30;  --lab-b:#8a6410;
+}
+/* ... and for a dark one. Same components, same measurements. */
+.page.dark{
+  --paper:#651d2a;  --ink:#f4e7e3;   --soft:#d9bfb8;   --mid:#c8a9a2;
+  --accent:#e4a11b; --kick:#e4a11b;  --title:#ffffff;  --lead:#d9bfb8;
+  --rule:#7a3b47;   --rule-strong:#b28e94; --frame:#aa8189; --tint:#6f2b38;
+  --day-rule:#aa6420; --ghost:#71303b; --ghost-mon:#8b565f;
+  --lab-a:#e4a11b;  --lab-b:#e8c89a;
+}
+
+/* Density tiers change VERTICAL RHYTHM ONLY, and only in whole pixels. */
+.tight{ --sp-row:4px; --sp-blk:9px; --lh-body:14px; }
+
+@page{ size:148mm 210mm; margin:0; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ background:#e6e4df; }
+body{ font-family:'Text',sans-serif; font-size:calc(var(--fs-body) * 1pt);
+  -webkit-font-smoothing:antialiased; }
+
+/* ---------------------------------------------------------------- the sheet */
+.page{
+  position:relative; width:var(--pw); height:var(--ph); padding:0 var(--mx);
+  background:var(--paper); color:var(--ink);
+  display:flex; flex-direction:column; overflow:hidden; break-after:page;
+  line-height:var(--lh-body);   /* here, not on <body>: see reference/traps.md */
+}
+.page:last-child{ break-after:auto; }
+@media screen{
+  body{ display:flex; flex-direction:column; align-items:center; gap:8mm; padding:8mm 0; }
+  .page{ box-shadow:0 2px 14px rgba(0,0,0,.14); }
+}
+.body{ flex:none; height:var(--body); display:flex; flex-direction:column; }
+.body > *{ flex:none; }
+
+.rh, .rf{
+  flex:none; display:flex; justify-content:space-between; align-items:baseline;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-1); text-transform:uppercase; color:var(--mid);
+}
+.rh{ height:var(--head); padding-top:41px;
+  border-bottom:var(--bw) solid var(--rule); margin-bottom:var(--sp-head); }
+.rh b{ font-weight:700; color:var(--accent); }
+.rh i{ font-style:normal; padding:0 .72em; }
+/* tracking adds space after the last letter; pull right-aligned labels back by it,
+   so their ink ends on the column edge, not a pixel short of it */
+.rh span:last-child{ margin-right:calc(-1 * var(--tr-1)); }
+.rf{ position:relative; height:56px; padding-top:11px; border-top:var(--bw) solid var(--rule); }
+.rf .pn{ font-family:'Data',monospace; color:var(--accent); letter-spacing:.06em;
+  margin-right:-.06em; }
+/* The ornament sits on the foot rule itself, on every page. One rule, not two. */
+.rf .orn{ position:absolute; left:50%; top:-5px; width:64px; margin-left:-32px; height:8px;
+  background:var(--paper); display:flex; justify-content:center; }
+.rf .orn svg{ display:block; width:32px; height:8px; fill:var(--gold); }
+.rf .orn.track{ top:-15px; height:28px; width:74px; margin-left:-37px; }
+.rf .orn.track svg{ width:42px; height:28px; fill:none; stroke:var(--day-rule);
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* A checker band: two rows of --chk squares, drawn as one path so it reaches
+   the PDF as shapes with hard edges, not as a blurred picture. */
+.chk{ display:block; width:100%; height:calc(2 * var(--chk)); fill:var(--cream); }
+.band{ height:calc(2 * var(--chk)); }
+
+/* -------------------------------------------------------------- THE ONE ROW
+   Label and value are top-aligned and share one line-height, so a row is
+   always a whole number of lines tall, whichever side wraps. */
+.rows{ margin-top:var(--sp-blk); }
+.row{ display:flex; align-items:flex-start; padding-block:var(--sp-row); }
+.row + .row{ border-top:var(--bw) solid var(--rule); }
+.row .k{
+  flex:0 0 var(--val); max-width:var(--val); padding-right:var(--gut);
+  font-family:'Label','Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:var(--tr-2); text-transform:uppercase; color:var(--accent);
+}
+.row .v{ flex:1 1 auto; min-width:0; }
+.rows.dotted .row + .row{ border-top-style:dotted; }
+.rows.plain  .row + .row{ border-top-color:transparent; }   /* same rhythm, no line */
+.row.a .k{ color:var(--lab-a); }
+.row.b .k{ color:var(--lab-b); }
+.row.b .v{ color:var(--soft); }
+/* A second face on a line must not make the line taller: it takes no leading
+   of its own and rides on the line it is in. */
+.tel{ font-family:'Data',monospace; font-size:calc(var(--fs-data) * 1pt); letter-spacing:-.03em;
+  line-height:0; }
+.arr{ font-family:'Text',sans-serif; font-style:normal; line-height:0; }
+
+/* a schedule is the row with a time for a label and a header above it */
+.sched{ margin-top:23px; }
+.sched .th{ display:flex; padding-bottom:7px; border-bottom:var(--bw) solid var(--rule-strong);
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--mid); }
+.sched .th span:first-child{ flex:0 0 var(--val); }
+.sched .rows{ margin-top:0; }
+.sched .row .k{
+  font-family:'Time','Data',monospace; font-size:calc(var(--fs-data) * 1pt);
+  letter-spacing:-.02em; text-transform:none;
+}
+
+/* ------------------------------------------------------------------ callouts
+   The one thing allowed past the column. It says "stop and read this". It
+   bleeds by bar + padding on the left and the same total on the right, so
+   the tint runs --inset past the column both sides and the text stays put. */
+.callout{
+  margin-top:var(--sp-blk); margin-inline:calc(-1 * var(--inset));
+  padding:11px var(--inset) 11px var(--bleed);
+  border-left:var(--rulew) solid var(--gold); background:var(--tint);
+}
+.callout h4{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:12px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--accent);
+  margin-bottom:5px;
+}
+.callout p{ font-size:calc(var(--fs-small) * 1pt); line-height:14px; }
+.callout.gold{ background:var(--gold); border-left-color:#fff; }
+.callout.gold h4{ color:var(--burgundy); }
+.callout.gold p{ color:#3d1119; }
+.dark .callout:not(.gold){ background:#74333e; }
+
+/* A frame and a tinted strip sit ON the column. Their labels step in by the
+   padding; their values stay on the value axis. */
+.box{ margin-top:var(--sp-blk); padding:9px calc(var(--pad-box) - var(--bw)) 7px;
+  border:var(--bw) solid var(--frame); }
+.box h4{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:12px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--accent);
+  padding-bottom:5px; border-bottom:var(--bw) solid var(--rule);
+}
+.box .rows{ margin-top:4px; }
+.box .row{ padding-block:4px; }
+.panel{ margin-top:var(--sp-blk); padding:8px var(--pad-box); background:var(--tint); }
+.panel .rows{ margin-top:0; }
+.panel .row .k, .box .row .k{
+  flex-basis:calc(var(--val) - var(--pad-box)); max-width:calc(var(--val) - var(--pad-box));
+  padding-right:0;
+}
+.panel .row .v{ font-size:calc(var(--fs-small) * 1pt); }
+
+/* ------------------------------------------------------------ chapter panel */
+.chap{ position:relative; overflow:hidden; background:var(--burgundy); color:#fff;
+  padding:20px var(--pad-box) calc(2 * var(--chk) + 8px); }
+.chap .kick{ font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-5); text-transform:uppercase; color:var(--gold); }
+.chap h2{ font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-chap) * 1pt);
+  line-height:27px; letter-spacing:.01em; text-transform:uppercase; margin-top:9px; }
+.chap .when{ font-family:'Display',serif; font-style:italic; font-size:calc(var(--fs-lead) * 1pt);
+  line-height:17px; color:var(--gold); margin-top:6px; }
+.chap .desc{ font-size:calc(var(--fs-small) * 1pt); line-height:14px; color:#ebd9d4; margin-top:8px; }
+/* the ghost numeral runs off the top of the panel on purpose: a quarter of it, not a sliver */
+.chap .ghost{ position:absolute; right:calc(var(--pad-box) - 9px); top:-16px;
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-chapghost) * 1pt);
+  line-height:75px; letter-spacing:-.02em; color:#73313d; }
+/* where this chapter falls in the trip */
+.chap .prog{ display:flex; align-items:baseline; margin-top:17px;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-3); text-transform:uppercase; color:#c8a9a2; }
+.chap .prog i{ flex:none; width:21px; height:6px; margin-right:6px; background:#864c56; }
+.chap .prog i:first-of-type{ margin-left:calc(6px - var(--tr-3)); }
+.chap .prog i.done{ background:var(--gold); }
+.chap .prog i.now{ background:#fff; }
+/* the checker is cut out of the panel's bottom edge, so it takes the paper's colour */
+.chap .chk{ position:absolute; left:0; bottom:0; fill:var(--paper); }
+
+/* -------------------------------------------------------------- day opener */
+.day{ position:relative; margin-top:25px; padding-bottom:11px;
+  border-bottom:var(--bw) solid var(--day-rule); }
+.day .kick{ font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-5); text-transform:uppercase; color:var(--kick); }
+.day h2{ font-family:'Display',serif; font-weight:500; font-size:calc(var(--fs-day) * 1pt);
+  line-height:28px; color:var(--title); margin-top:7px; }
+.day .lead{ font-family:'Display',serif; font-style:italic; font-size:calc(var(--fs-lead) * 1pt);
+  line-height:17px; color:var(--lead); margin-top:7px; }
+.day .mon, .day .num{ position:absolute; right:0; text-align:right;
+  font-family:'Sign',sans-serif; font-weight:700; }
+.day .mon{ top:-10px; font-size:calc(var(--fs-label) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--ghost-mon);
+  margin-right:calc(-1 * var(--tr-4)); }
+/* the ghost numeral shares the title's baseline */
+.day .num{ top:-1px; font-size:calc(var(--fs-ghost) * 1pt); line-height:46px;
+  letter-spacing:-.02em; color:var(--ghost); }
+
+/* ------------------------------------------------------------ driver cards
+   The tile and the three lines beside it are one block: the name's capitals
+   start level with the top of the tile and the standings line sits on its
+   bottom edge. The number is centred in the tile, on its capitals. */
+.drivers{ margin-top:22px; }
+.driver{ display:flex; align-items:flex-start; padding:13px 0 12px; }
+.driver + .driver{ border-top:var(--bw) solid var(--rule); }
+.driver .tile{ flex:0 0 94px; height:46px; margin-right:calc(var(--val) - 94px);
+  background:var(--team); color:#fff; text-align:center;
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-tile) * 1pt);
+  line-height:44px; letter-spacing:-.02em; }
+.driver .who{ flex:1 1 auto; min-width:0; margin-top:-2px; }
+.driver .name{ font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-driver) * 1pt);
+  line-height:15px; letter-spacing:.03em; text-transform:uppercase; color:var(--ink); }
+.driver .team{ font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--team);
+  margin-top:7px; }
+.driver .stand{ font-family:'Data',monospace; font-weight:700; font-size:calc(var(--fs-data) * 1pt);
+  line-height:10px; letter-spacing:-.02em; color:var(--accent); margin-top:9px; }
+.driver p{ font-size:calc(var(--fs-small) * 1pt); line-height:14px; color:#3d3639; margin-top:6px; }
+
+.body > :first-child{ margin-top:0; }
+
+/* -------------------------------------------------------------------- cover */
+.cover{ background:var(--burgundy); color:#fff; padding:0; display:block; }
+.cover > *{ position:absolute; }
+.cover .art{ inset:0; width:100%; height:100%; }
+.cover .topline{ left:var(--mx); top:52px; font-family:'Sign',sans-serif;
+  font-size:calc(var(--fs-micro) * 1pt); line-height:9px; letter-spacing:var(--tr-6);
+  text-transform:uppercase; color:var(--gold); }
+.cover .topline i{ font-style:normal; color:#a06a6a; }
+.cover .flag{ right:var(--mx); top:49px; width:83px; height:15px; background:var(--red); }
+.cover .flag::after{ content:""; position:absolute; left:0; right:0; top:4px; height:7px;
+  background:var(--gold); }
+.cover .event{ left:var(--mx); top:430px; font-family:'Sign',sans-serif;
+  font-size:calc(var(--fs-micro) * 1pt); line-height:9px; letter-spacing:var(--tr-5);
+  text-transform:uppercase; color:#c8a9a2; }
+.cover .event b{ display:block; font-weight:700; color:#fff; margin-bottom:6px; }
+.cover h1{ left:var(--mx); top:467px; font-family:'Sign',sans-serif; font-weight:700;
+  font-size:calc(var(--fs-cover) * 1pt); line-height:46px; text-transform:uppercase; }
+.cover h1 i{ font-style:normal; color:var(--gold); }
+.cover .sub{ left:var(--mx); top:572px; font-family:'Display',serif; font-style:italic;
+  font-size:calc(var(--fs-coversub) * 1pt); line-height:26px; color:var(--gold); }
+.cover .date{ left:var(--mx); top:606px; font-family:'Data',monospace;
+  font-size:calc(var(--fs-coverdate) * 1pt); line-height:14px; letter-spacing:.04em;
+  text-transform:uppercase; color:#e8d2cd; }
+.cover .line{ left:var(--mx); right:var(--mx); top:644px; border-top:var(--bw) solid #8f5a63; }
+.cover .route{ left:var(--mx); right:var(--mx); top:664px; }
+.cover .route h4{ font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--gold); }
+.cover .route p{ font-size:calc(var(--fs-small) * 1pt); line-height:16px; color:#e3cfca;
+  margin-top:7px; }
+.cover .who, .cover .stay{ top:732px; font-family:'Sign',sans-serif;
+  font-size:calc(var(--fs-micro) * 1pt); line-height:9px; letter-spacing:var(--tr-3);
+  text-transform:uppercase; color:#c8a9a2; }
+.cover .who{ left:var(--mx); }
+.cover .who b{ display:block; font-weight:700; font-size:calc(var(--fs-name) * 1pt);
+  line-height:12px; letter-spacing:var(--tr-1); color:#fff; margin-bottom:4px; }
+.cover .stay{ top:734px; right:var(--mx); text-align:right; margin-right:calc(-1 * var(--tr-3)); }
+.cover .stay span{ display:block; }
+.cover .stay span:first-child{ line-height:12px; margin-bottom:2px; }
+.cover .chk{ left:0; top:784px; width:560px; }

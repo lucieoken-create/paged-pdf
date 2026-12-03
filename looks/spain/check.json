@@ -1,0 +1,28 @@
+{
+  "html": "book.html",
+  "pdf": "book.pdf",
+  "png": "out/pages",
+  "contact": "out/contact.png",
+  "page": ".page",
+  "body": ".body",
+  "head": ".rh",
+  "foot": ".rf",
+  "skip_first": true,
+  "bleed": ".callout",
+  "ignore": ".cover, .cover *, .day .mon, .day .num, .chap .ghost, .orn, .orn *, .chk, .chk *",
+  "axes": {
+    "label": ".row .k:not(.panel .k):not(.box .k), .callout h4, .callout p, .day .kick, .day h2, .day .lead, .sched .th span:first-child",
+    "inset": ".chap .kick, .chap h2, .chap .when, .chap .desc, .panel .k, .box .k, .box h4",
+    "value": ".row .v, .driver .name, .driver .team, .driver .stand, .driver p, .sched .th span:last-child"
+  },
+  "max_edges": 2,
+  "max_sizes": 25,
+  "min_fill": 0.6,
+  "fonts": [
+    "TGHerosCnTT",
+    "Lora",
+    "IBMPlexSans",
+    "SpaceMono"
+  ],
+  "source": "source.md"
+}
