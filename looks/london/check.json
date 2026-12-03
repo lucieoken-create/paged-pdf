@@ -1,0 +1,26 @@
+{
+  "html": "book.html",
+  "pdf": "book.pdf",
+  "png": "out/pages",
+  "contact": "out/contact.png",
+  "page": ".page",
+  "body": ".body",
+  "head": ".rh",
+  "foot": ".rf",
+  "skip_first": true,
+  "bleed": "",
+  "ignore": ".cover, .cover *, .day .mon, .day .num, .orn, .orn *",
+  "axes": {
+    "label": ".row .k:not(.panel .k):not(.box .k), .sec, .note, .day .kick, .day h2, .entry .n, .sched .th span:first-child",
+    "value": ".row .v, .entry h3, .entry p, .ticket h3, .ticket .where, .sched .th span:last-child"
+  },
+  "max_edges": 1,
+  "min_fill": 0.6,
+  "fonts": [
+    "TGPagellaTT",
+    "TGHerosTT",
+    "IBMPlexSans",
+    "SpaceMono"
+  ],
+  "source": "source.md"
+}

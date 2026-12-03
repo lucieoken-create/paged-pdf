@@ -1,0 +1,242 @@
+/* ===========================================================================
+   London — four days of museums, friends and theatre. A5, built for print.
+   A second look on the same rules as looks/san-luis. Different faces,
+   different palette, different signature pieces; the same grid, the same two
+   edges, the same whole-pixel rhythm, the same checks.
+
+   TYPE SYSTEM. Four families, each with exactly one job.
+
+     Display   TG Pagella        titles, bold; one aside voice, italic
+     Text      IBM Plex Sans     every sentence in the book
+     Sign      TG Heros          labels, headings, running head and foot. Caps, tracked.
+     Data      Space Mono        times, numbers, dates
+
+   Every file is a static TrueType font. That is not a preference: Chromium
+   writes any other kind into the PDF as drawn shapes instead of type.
+
+   THE ONE GRID. A label starts at 0, a value starts at --val, on every page.
+   TWO EDGES. Rules, tickets, panels and boxes start and end on the column.
+   Nothing in this look runs past it.
+   WHOLE PIXELS, VERTICALLY. Every line-height, margin, padding and height
+   down the page is a whole number of px (1px = 0.75pt on paper).
+   =========================================================================== */
+
+:root{
+  /* sheet */
+  --pw:148mm; --ph:210mm; --mx:10.5mm;
+  --head:61px;              /* running head, to the bottom of its rule */
+  --sp-head:18px;           /* rule to first block. No density tier touches this. */
+  --body:657px;             /* height of the type area */
+
+  /* the one grid */
+  --lbl:25mm; --gut:4mm; --val:29mm;
+  --bw:1px;
+  --pad-box:3.5mm;          /* inner padding of a box or tint that sits on the column */
+
+  /* type sizes, in points. The complete set. */
+  --fs-tiny:5.9;   --fs-micro:6.3;  --fs-label:6.8;  --fs-data:7;
+  --fs-small:7.4;  --fs-note:7.6;   --fs-body:8;     --fs-h3:9;
+  --fs-lead:9.5;   --fs-entry:10;   --fs-ticket:11.5; --fs-day:20;  --fs-ghost:36;
+  --fs-cover:52;   --fs-coversub:14; --fs-coverdate:8.5; --fs-covernum:10;
+
+  /* tracking steps */
+  --tr-1:.12em; --tr-2:.13em; --tr-3:.15em; --tr-4:.19em; --tr-5:.24em; --tr-6:.29em;
+
+  /* vertical rhythm, in whole px. These three are all a density tier may change. */
+  --lh-body:14px; --sp-row:5px; --sp-blk:11px;
+
+  /* colour */
+  --paper:#f7f4ee;  --ink:#12233a;   --navy:#1f4068;  --night:#0e1b2e;
+  --red:#c7452c;    --ochre:#7c6430; --sand:#e9c7a0;
+  --mid:#6e6a63;    --soft:#31383f;  --warm:#463f38;  --rule:#d8d0c2;
+  --tint:#eae4d8;   --stock:#fffdf9; --ghost:#ede6d9;
+}
+
+/* Density tiers change VERTICAL RHYTHM ONLY, and only in whole pixels. */
+.tighter { --sp-row:4px; --sp-blk:8px; --lh-body:13px; }
+.tightest{ --sp-row:3px; --sp-blk:7px; --lh-body:13px; }
+
+@page{ size:148mm 210mm; margin:0; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ background:#e6e4df; }
+body{ font-family:'Text',sans-serif; font-size:calc(var(--fs-body) * 1pt); color:var(--ink);
+  -webkit-font-smoothing:antialiased; }
+
+/* ---------------------------------------------------------------- the sheet */
+.page{
+  position:relative; width:var(--pw); height:var(--ph); padding:0 var(--mx);
+  background:var(--paper); display:flex; flex-direction:column; overflow:hidden;
+  break-after:page;
+  line-height:var(--lh-body);   /* here, not on <body>: see reference/traps.md */
+}
+.page:last-child{ break-after:auto; }
+@media screen{
+  body{ display:flex; flex-direction:column; align-items:center; gap:8mm; padding:8mm 0; }
+  .page{ box-shadow:0 2px 14px rgba(0,0,0,.14); }
+}
+.body{ flex:none; height:var(--body); display:flex; flex-direction:column; }
+.body > *{ flex:none; }
+
+.rh, .rf{
+  flex:none; display:flex; justify-content:space-between;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-1); text-transform:uppercase; color:var(--mid);
+}
+.rh{ height:var(--head); align-items:baseline; padding-top:42px;
+  border-bottom:var(--bw) solid var(--rule); margin-bottom:var(--sp-head); }
+.rh b{ font-weight:700; color:var(--navy); }
+.rh i{ font-style:normal; padding:0 .72em; }
+/* tracking adds space after the last letter; pull right-aligned labels back by it,
+   so their ink ends on the column edge, not a pixel short of it */
+.rh span:last-child{ margin-right:calc(-1 * var(--tr-1)); }
+.rf{ position:relative; height:56px; align-items:baseline; padding-top:12px;
+  border-top:var(--bw) solid var(--rule); }
+.rf .pn{ font-family:'Data',monospace; color:var(--navy); letter-spacing:.07em; margin-right:-.07em; }
+/* the checker sits on the foot rule itself, on every page. One rule, not two. */
+.rf .orn{ position:absolute; left:50%; top:-5px; width:70px; margin-left:-35px; height:8px;
+  background:var(--paper); display:flex; justify-content:center; }
+.rf .orn svg{ display:block; width:48px; height:8px; fill:var(--navy); }
+
+/* ----------------------------------------------------------- section heading */
+.sec{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-h3) * 1pt);
+  line-height:14px; letter-spacing:var(--tr-5); text-transform:uppercase; color:var(--navy);
+  padding-bottom:9px; border-bottom:var(--bw) solid var(--navy);
+  margin-top:21px; margin-bottom:11px;
+}
+.note{ font-size:calc(var(--fs-note) * 1pt); color:var(--warm); margin-bottom:3px; }
+.note.body-size{ font-size:calc(var(--fs-body) * 1pt); color:var(--soft); }
+
+/* -------------------------------------------------------------- THE ONE ROW
+   Label and value are top-aligned and share one line-height, so a row is
+   always a whole number of lines tall, whichever side wraps. */
+.rows{ margin-top:var(--sp-blk); }
+.row{ display:flex; align-items:flex-start; padding-block:var(--sp-row); }
+.row + .row{ border-top:var(--bw) solid var(--rule); }
+.row .k{
+  flex:0 0 var(--val); max-width:var(--val); padding-right:var(--gut);
+  font-family:'Label','Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  letter-spacing:var(--tr-2); text-transform:uppercase; color:var(--navy);
+}
+.row .v{ flex:1 1 auto; min-width:0; }
+.row .v b{ font-weight:600; color:var(--navy); }
+.rows.dotted .row + .row{ border-top-style:dotted; }
+.rows.plain  .row + .row{ border-top-color:transparent; }   /* same rhythm, no line */
+.row.red .k{ color:var(--red); }
+.row.ochre .k{ color:var(--ochre); }
+.row.ochre .v{ color:var(--warm); }
+
+/* a schedule is the row with a time for a label and a header above it */
+.sched{ margin-top:18px; }
+.sched .th{ display:flex; padding-bottom:8px; border-bottom:var(--bw) solid var(--ink);
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-5); text-transform:uppercase; color:var(--mid); }
+.sched .th span:first-child{ flex:0 0 var(--val); }
+.sched .rows{ margin-top:0; }
+.sched .row .k{
+  font-family:'Data',monospace; font-size:calc(var(--fs-data) * 1pt);
+  letter-spacing:-.02em; text-transform:none;
+}
+.sched .row.booked .k{ color:var(--red); }
+.tag{
+  display:inline-block; vertical-align:top; height:var(--lh-body); line-height:var(--lh-body);
+  margin-left:4px; padding:0 4px 0 5px; background:var(--red); color:#fff;
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-tiny) * 1pt);
+  letter-spacing:var(--tr-2); text-transform:uppercase;
+}
+
+/* A tint or a bordered box sits ON the column. Its labels step in by the
+   padding; its values stay on the value axis. */
+.panel{ margin-top:9px; padding:11px var(--pad-box); background:var(--tint); }
+.box{ margin-top:var(--sp-blk); padding:9px calc(var(--pad-box) - var(--bw)) 10px;
+  border:var(--bw) solid var(--navy); }
+.box h4{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:12px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--navy);
+  padding-bottom:6px; border-bottom:var(--bw) solid var(--rule);
+}
+.panel .rows, .box .rows{ margin-top:0; }
+.box .rows{ margin-top:4px; }
+.panel .row .k, .box .row .k{
+  flex-basis:calc(var(--val) - var(--pad-box)); max-width:calc(var(--val) - var(--pad-box));
+  padding-right:calc(var(--gut) - var(--pad-box));
+}
+.panel .row .v{ font-size:calc(var(--fs-small) * 1pt); }
+
+/* ------------------------------------------------------------------ tickets */
+.tickets{ margin-top:calc(var(--sp-blk) + 2px); display:flex; flex-direction:column; gap:9px; }
+.ticket{ position:relative; display:flex; height:55px; background:var(--stock);
+  border:var(--bw) solid var(--ink); }
+/* the stub's two lines sit on the same baselines as the title and the venue */
+.ticket .stub{ flex:0 0 97px; padding-top:13px; text-align:center;
+  border-right:var(--bw) dashed var(--ink); }
+.ticket .dow{ font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-tiny) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--mid);
+  text-indent:var(--tr-4); }   /* tracking adds space after the last letter; this balances it */
+.ticket .time{ font-family:'Data',monospace; font-weight:700; font-size:calc(var(--fs-data) * 1pt);
+  line-height:10px; letter-spacing:-.02em; color:var(--red); margin-top:11px; }
+/* the title starts on the value axis, like every value in the book */
+.ticket .main{ flex:1; padding:8px 0 0 calc(var(--val) - 98px); }
+.ticket h3{ font-family:'Display',serif; font-weight:700; font-size:calc(var(--fs-ticket) * 1pt);
+  line-height:19px; color:var(--ink); }
+.ticket h3 em{ font-style:italic; font-weight:400; }   /* the real italic, not a slanted bold */
+.ticket .where{ font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-3); text-transform:uppercase; color:var(--navy);
+  margin-top:6px; }
+/* notches straddle the border, so they bite out of it */
+.ticket::before, .ticket::after{ content:""; position:absolute; left:92px; width:9px; height:9px;
+  border-radius:50%; background:var(--paper); }
+.ticket::before{ top:-5px; } .ticket::after{ bottom:-5px; }
+
+/* -------------------------------------------------------------- day opener */
+.day{ position:relative; padding-bottom:9px; border-bottom:var(--bw) solid rgba(31,64,104,.45); }
+.day .kick{ font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-6); text-transform:uppercase; color:var(--red); }
+.day h2{ font-family:'Display',serif; font-weight:700; font-size:calc(var(--fs-day) * 1pt);
+  line-height:29px; color:var(--navy); margin-top:7px; max-width:100mm; }
+.day .lead{ font-family:'Display',serif; font-style:italic; font-size:calc(var(--fs-lead) * 1pt);
+  line-height:17px; color:var(--mid); margin-top:7px; }
+.day .mon, .day .num{ position:absolute; right:0; text-align:right; }
+.day .mon{ top:-9px; font-family:'Sign',sans-serif; font-weight:700;
+  font-size:calc(var(--fs-label) * 1pt); line-height:9px; letter-spacing:var(--tr-4);
+  text-transform:uppercase; color:var(--rule); margin-right:calc(-1 * var(--tr-4)); }
+/* the ghost numeral shares the title's first baseline */
+.day .num{ top:1px; font-family:'Display',serif; font-weight:700;
+  font-size:calc(var(--fs-ghost) * 1pt); line-height:48px; color:var(--ghost); }
+
+/* ------------------------------------------------------------------ entries */
+.entry{ display:flex; align-items:flex-start; padding:8px 0 9px;
+  border-bottom:var(--bw) solid var(--rule); }
+.entry .n{ flex:0 0 var(--val); font-family:'Data',monospace; font-weight:700;
+  font-size:calc(var(--fs-data) * 1pt); line-height:17px; letter-spacing:-.02em; color:var(--red); }
+.entry h3{ font-family:'Display',serif; font-weight:700; font-size:calc(var(--fs-entry) * 1pt);
+  line-height:17px; color:var(--navy); }
+.entry p{ color:var(--soft); margin-top:3px; }
+
+.body > :first-child{ margin-top:0; }
+
+/* -------------------------------------------------------------------- cover */
+.cover{ background:var(--night); color:#fff; padding:0; display:block; }
+.cover > *{ position:absolute; }
+.cover .art{ inset:0; width:100%; height:100%; }
+.cover .topline{ left:var(--mx); right:var(--mx); top:47px; display:flex; justify-content:space-between;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-6); text-transform:uppercase; color:var(--sand); }
+.cover .topline span:last-child{ margin-right:calc(-1 * var(--tr-6)); }
+.cover h1{ left:var(--mx); top:534px; font-family:'Display',serif; font-weight:700;
+  font-size:calc(var(--fs-cover) * 1pt); line-height:70px; }
+.cover .sub{ left:var(--mx); top:612px; font-family:'Display',serif; font-style:italic;
+  font-size:calc(var(--fs-coversub) * 1pt); line-height:20px; color:var(--sand); }
+.cover .date{ left:var(--mx); top:643px; font-family:'Data',monospace;
+  font-size:calc(var(--fs-coverdate) * 1pt); line-height:14px; letter-spacing:.04em;
+  text-transform:uppercase; color:#c3cedc; }
+.cover .line{ left:var(--mx); right:var(--mx); top:680px; border-top:var(--bw) dashed rgba(255,255,255,.5); }
+.cover .stats{ left:var(--mx); right:var(--mx); top:726px; display:flex; }
+.cover .stats div{ flex:0 0 128px; }
+.cover .stats div:last-child{ flex:1; text-align:right; }
+.cover .stats span{ display:block; font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-4); text-transform:uppercase; color:#8fa3bc; }
+.cover .stats div:last-child span{ margin-right:calc(-1 * var(--tr-4)); }
+.cover .stats b{ display:block; margin-top:5px; font-family:'Data',monospace; font-weight:700;
+  font-size:calc(var(--fs-covernum) * 1pt); line-height:16px; letter-spacing:-.02em;
+  text-transform:uppercase; }
