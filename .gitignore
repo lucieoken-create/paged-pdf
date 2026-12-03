@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+book.html
+book.pdf
+out/
