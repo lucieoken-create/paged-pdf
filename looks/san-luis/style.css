@@ -1,0 +1,344 @@
+/* ===========================================================================
+   San Luis — a compact guide. A5, 148 x 210 mm, built for print.
+
+   TYPE SYSTEM. Five faces, each with exactly one job.
+
+     Display   Young Serif      titles and the ghost chapter numerals. One weight,
+                                used as drawn: never font-weight:700 on it.
+     Text      Work Sans        every sentence in the book
+     Sign      National Park    labels, headings, running head and foot. Caps, tracked.
+     Data      Geist Mono       numbers a reader looks up: times, page numbers, phones
+     Note      Crimson Pro It.  the one aside voice: a lead under a title, a quoted line
+
+   Sizes are the tokens below and nothing else. Tracking comes from six steps,
+   --tr-1 to --tr-6, never a one-off value.
+
+   THE ONE GRID. A label starts at 0, a value starts at --val, on every page.
+   --val = --lbl + --gut. scripts/audit.py proves it on the rendered page.
+
+   TWO EDGES. Rules, panels and strips all start and end on the column. Only a
+   callout runs wider, and when it does its text does not move: it bleeds out
+   by exactly what it pads back in. There is no third edge.
+   =========================================================================== */
+
+:root{
+  /* sheet */
+  --pw:148mm; --ph:210mm;
+  --mx:10.5mm;              /* side margins */
+  --head:60px;              /* running head, to the bottom of its rule */
+  --sp-head:16px;           /* rule to first block. No density tier touches this. */
+  --body:661px;             /* height of the type area; the foot takes what is left */
+
+  /* the one grid */
+  --lbl:25mm; --gut:4mm; --val:29mm;
+
+  /* bleed arithmetic */
+  --bleed:3.5mm;            /* how far a tint runs past the column */
+  --rulew:1.6mm;            /* accent rule down a callout's left side */
+  --inset:5.1mm;            /* = --rulew + --bleed */
+  --bw:1px;                 /* hairline */
+  --pad-box:3.5mm;          /* inner padding of a tint that stays on the column */
+
+  /* type sizes, in points. The complete set. */
+  --fs-micro:6.3;  --fs-label:6.8;  --fs-small:7.4;  --fs-body:8;
+  --fs-data:7;     --fs-datasm:5.9; --fs-lead:9.5;   --fs-h3:9;
+  --fs-shape:10;   --fs-hike:12;    --fs-hikealt:9.6;
+  --fs-chap:21;    --fs-ghost:44;
+  --fs-cover:46;   --fs-coversub:13; --fs-coverdata:7.6;
+
+  /* tracking steps */
+  --tr-1:.12em; --tr-2:.14em; --tr-3:.18em; --tr-4:.2em; --tr-5:.22em; --tr-6:.28em;
+
+  /* vertical rhythm, in whole px. These three are all a density tier may change. */
+  --lh-body:15px; --sp-row:8px; --sp-blk:13px;
+
+  /* colour */
+  --paper:#f7f3ea;  --ink:#14312b;   --forest:#1d4438; --deep:#0f2a24;
+  --teal:#2f6e70;   --bronze:#a9793c; --gold:#d6a96a;
+  --mid:#6e6a60;    --soft:#33413c;  --rule:#d8d0bf;
+  --warm:#f4eadb;   --stone:#eae3d5; --mist:#e7efea;
+  --on-forest:#c9d8d2;
+}
+
+/* WHOLE PIXELS, VERTICALLY. Every line-height, and every vertical margin,
+   padding and height in this file, is a whole number of px (1px = 0.75pt on
+   paper). The renderer puts each baseline and each box edge on a whole pixel.
+   Give it 13.71px a line and the gaps come out 14, 13, 14, 14, 13; give it a
+   box that starts at 318.4 and its text lands a pixel high. Horizontal
+   measures stay in mm. Type sizes stay in points: they do not move anything
+   once the line-height is fixed.
+
+   Density tiers change VERTICAL RHYTHM ONLY. Type size is constant book-wide.
+   A page that will not fit gets less air or less copy, never smaller text. */
+.tight   { --sp-row:5px; --sp-blk:11px; --lh-body:14px; }
+.tighter { --sp-row:4px; --sp-blk:8px;  --lh-body:13px; }
+.tightest{ --sp-row:3px; --sp-blk:7px;  --lh-body:13px; }
+
+@page{ size:148mm 210mm; margin:0; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ background:#e6e4df; }
+body{
+  font-family:'Text',sans-serif; font-size:calc(var(--fs-body) * 1pt);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------------------------------------------------------------- the sheet */
+.page{
+  position:relative; width:var(--pw); height:var(--ph);
+  padding:0 var(--mx); background:var(--paper);
+  display:flex; flex-direction:column; overflow:hidden;
+  break-after:page;
+  /* Declared here, not on <body>. A custom property is substituted where the
+     declaration sits; put this on <body> and every page inherits the computed
+     1.45, and the density tiers below change nothing at all. */
+  line-height:var(--lh-body);
+}
+.page:last-child{ break-after:auto; }
+@media screen{
+  body{ display:flex; flex-direction:column; align-items:center; gap:8mm; padding:8mm 0; }
+  .page{ box-shadow:0 2px 14px rgba(0,0,0,.14); }
+}
+
+/* The type area. A flex column so margins never collapse: the gap between two
+   blocks is always the sum you can read off the stylesheet.
+   No overflow:hidden here. It would clip every tint that bleeds past the
+   column, flush against its own text, and nothing would report it: the box
+   still measures as bleeding. The sheet does the clipping, at the paper edge. */
+.body{ flex:none; height:var(--body); display:flex; flex-direction:column; }
+.body > *{ flex:none; }
+
+/* running head and foot: fixed heights, so every page has the same type area */
+.rh, .rf{
+  flex:none; display:flex; justify-content:space-between;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-1); text-transform:uppercase; color:var(--mid);
+}
+.rh{
+  height:var(--head); align-items:flex-end; padding-bottom:9px;
+  border-bottom:var(--bw) solid var(--rule); margin-bottom:var(--sp-head);
+}
+.rh b{ font-weight:700; color:var(--forest); }
+.rh i{ font-style:normal; padding:0 .79em; }
+/* tracking adds space after the last letter; pull right-aligned labels back by it,
+   so their ink ends on the column edge, not a pixel short of it */
+.rh span:last-child, .rf .pn{ margin-right:calc(-1 * var(--tr-1)); }
+.rf{
+  height:56px; align-items:flex-start; padding-top:11px;   /* the sheet's last 0.7px is spare */
+  border-top:var(--bw) solid var(--rule);
+}
+.rf .pn{ font-family:'Data',monospace; color:var(--teal); }
+
+/* ------------------------------------------------------------ chapter panel */
+.chap{
+  position:relative; background:var(--forest); color:#fff;
+  padding:21px 5mm 18px; margin-bottom:22px;
+}
+.chap .kick{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--gold);
+  margin-bottom:9px;
+}
+.chap h2{
+  font-family:'Display',serif; font-weight:400; font-size:calc(var(--fs-chap) * 1pt);
+  line-height:29px;
+}
+.chap p{
+  font-size:calc(var(--fs-small) * 1pt); line-height:14px; color:var(--on-forest);
+  max-width:103mm; margin-top:9px;
+}
+.chap .ghost{
+  position:absolute; top:-11px; right:4.1mm;
+  font-family:'Display',serif; font-size:calc(var(--fs-ghost) * 1pt); line-height:59px;
+  color:#fff; opacity:.07;
+}
+
+/* ----------------------------------------------------------- section heading */
+.sec{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-h3) * 1pt);
+  line-height:17px; letter-spacing:var(--tr-4); text-transform:uppercase; color:var(--forest);
+  padding-bottom:6px; border-bottom:var(--bw) solid var(--forest);
+  margin-top:21px; margin-bottom:11px;
+}
+
+/* -------------------------------------------------------------- THE ONE ROW
+   Every label/value block in the book is this component. Facts, schedules,
+   contacts, the rows inside a hike card and inside a tinted panel. There is
+   one place the grid is written down, so it cannot drift. */
+.rows{ margin-top:var(--sp-blk); }
+/* Label and value are top-aligned and share one line-height, so a row is always
+   a whole number of lines tall and a wrapped label keeps step with its value. */
+.row{ display:flex; align-items:flex-start; padding-block:var(--sp-row); }
+.row + .row{ border-top:var(--bw) solid var(--rule); }
+.row .k{
+  /* basis is --val with the gutter as padding inside it: the label text gets
+     --lbl and the value starts on --val */
+  flex:0 0 var(--val); max-width:var(--val); padding-right:var(--gut);
+  font-family:'Label','Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:var(--lh-body); letter-spacing:var(--tr-2); text-transform:uppercase; color:var(--forest);
+}
+.row .v{ flex:1 1 auto; min-width:0; }
+.row .v .num{
+  font-family:'Data',monospace; font-size:calc(var(--fs-data) * 1pt); letter-spacing:-.02em;
+}
+.rows.dotted .row + .row{ border-top-style:dotted; }
+.rows.small .row{ padding-block:3px; border:none; }
+.rows.small .v{ font-size:calc(var(--fs-small) * 1pt); line-height:13px; }
+
+.para{ color:var(--soft); }
+
+/* ------------------------------------------------------------------ callouts
+   Bleeds by rule + padding on the left and by the same total on the right, so
+   the tint runs 5.1mm past the column on both sides and the text stays put. */
+.callout{
+  margin-top:var(--sp-blk); margin-inline:calc(-1 * var(--inset));
+  padding:calc(var(--sp-row) + 8px) var(--inset) 11px var(--bleed);
+  border-left:var(--rulew) solid var(--bronze); background:var(--warm);
+}
+.callout h4{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:12px; letter-spacing:var(--tr-3); text-transform:uppercase; color:var(--bronze);
+  margin-bottom:4px;
+}
+.callout p{ font-size:calc(var(--fs-small) * 1pt); line-height:var(--lh-body); }
+.callout + .callout{ margin-top:calc(var(--sp-blk) + 1px); }
+
+.panel + .callout{ margin-top:calc(var(--sp-blk) - 1px); }
+.callout.cool{ background:var(--stone); border-left-color:var(--teal); }
+.callout.cool h4{ color:var(--teal); }
+.callout.quote{ background:var(--mist); border-left-color:var(--forest); }
+.callout.quote h4{ color:var(--forest); margin-bottom:4px; }
+.callout.quote p{
+  font-family:'Note',serif; font-style:italic; font-size:calc(var(--fs-lead) * 1pt);
+  line-height:17px; color:var(--forest);
+}
+
+/* A plain tinted panel. It does NOT bleed: only a callout, which says "stop and
+   read this", is allowed past the column. Everything else shares the column's
+   two edges with the rules above and below it. The labels step in by the
+   panel's padding; the values stay on the value axis. */
+.panel{
+  margin-top:var(--sp-blk); padding:var(--sp-blk) var(--pad-box); background:var(--stone);
+}
+.panel .rows{ margin-top:0; }
+.panel .row .k{
+  flex-basis:calc(var(--val) - var(--pad-box)); max-width:calc(var(--val) - var(--pad-box));
+  padding-right:calc(var(--gut) - var(--pad-box));
+}
+
+/* -------------------------------------------------------------- day shapes */
+.shape{ margin-top:var(--sp-blk); }
+
+.chap + .shape, .chap + .hike{ margin-top:calc(var(--sp-blk) + 1px); }
+.chap + .sec{ margin-top:1px; }
+
+.shape h3{
+  font-family:'Display',serif; font-weight:400; font-size:calc(var(--fs-shape) * 1pt);
+  line-height:21px; color:var(--teal);
+}
+.shape .lead{
+  font-family:'Note',serif; font-style:italic; font-size:calc(var(--fs-lead) * 1pt);
+  line-height:17px; color:var(--mid); margin-top:4px;
+}
+
+/* --------------------------------------------------------------- hike cards */
+.hike{
+  margin-top:var(--sp-blk); padding-top:var(--sp-blk);
+  border-top:var(--bw) solid var(--forest);
+}
+.hike .top{ display:flex; justify-content:space-between; align-items:baseline; }
+.hike .kick, .hike .rate{
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  text-transform:uppercase;
+}
+.hike .kick{ font-weight:700; letter-spacing:var(--tr-3); color:var(--bronze); }
+.hike .rate{ letter-spacing:var(--tr-1); color:var(--mid); }
+.hike h3{
+  font-family:'Display',serif; font-weight:400; font-size:calc(var(--fs-hike) * 1pt);
+  line-height:18px; color:var(--forest); margin-top:3px;
+}
+.hike h3 span{ font-size:calc(var(--fs-hikealt) * 1pt); }
+.stats{
+  margin-top:7px; padding-inline:var(--pad-box);   /* on the column, like the panel */
+  height:26px; background:var(--stone);
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:'Data',monospace; font-weight:700; font-size:calc(var(--fs-datasm) * 1pt);
+  line-height:10px; letter-spacing:-.045em;
+}
+.stats div{ display:flex; align-items:center; gap:1.1mm; }
+.stats svg{ width:14px; height:14px; flex:none; fill:none; stroke:var(--teal);
+  stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ----------------------------------------------------------------- contents */
+.toc{ margin-top:var(--sp-blk); }
+.toc .row{ padding-block:7px; border:none; }
+.toc .t{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-label) * 1pt);
+  line-height:12px; letter-spacing:var(--tr-2); text-transform:uppercase; color:var(--forest);
+}
+.toc .d{ flex:1; height:0; margin:0 2.4mm; border-bottom:var(--bw) dotted var(--rule);
+  position:relative; top:-3px; }
+.toc .n{ font-family:'Data',monospace; font-weight:700; font-size:calc(var(--fs-data) * 1pt);
+  line-height:12px; color:var(--teal); }
+
+/* ------------------------------------------------------------------- figure */
+.fig{ margin-top:0; }
+.fig svg{ display:block; width:100%; height:auto; }
+.fig text{ font-family:'Sign',sans-serif; }
+
+/* ------------------------------------------------------------ sources, close */
+.sources{ margin-top:var(--sp-blk); border-top:var(--bw) solid var(--rule); padding-top:11px; }
+.sources h5{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-3); text-transform:uppercase; color:var(--mid);
+  margin-bottom:6px;
+}
+.sources p{ font-size:calc(var(--fs-datasm) * 1pt); line-height:12px; color:var(--mid); }
+.close{ margin-top:auto; text-align:center; padding-bottom:2px; }
+.close svg{ display:block; margin:0 auto 16px; fill:none; stroke:var(--rule); stroke-width:1.25; }
+.close p{
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-5); text-transform:uppercase; color:var(--mid);
+}
+
+/* Declared last so it beats every tier and every component: the first block on
+   a page carries no leading gap and no top rule. Every page starts at one y. */
+.body > :first-child{ margin-top:0; }
+.body > .hike:first-child{ padding-top:0; border-top:none; }
+
+/* -------------------------------------------------------------------- cover */
+.cover{ background:var(--deep); color:#fff; padding:0; display:block; }
+.cover .art{ position:absolute; inset:0; width:100%; height:100%; }
+.cover > *{ position:absolute; }
+.cover .art{ inset:0; width:100%; height:100%; }
+.cover .topline{
+  left:var(--mx); right:var(--mx); top:46px;
+  display:flex; justify-content:space-between;
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-micro) * 1pt);
+  line-height:9px; letter-spacing:var(--tr-6); text-transform:uppercase; color:var(--gold);
+}
+.cover h1{
+  left:var(--mx); top:592px;
+  font-family:'Display',serif; font-weight:400; font-size:calc(var(--fs-cover) * 1pt); line-height:62px;
+}
+.cover .sub{
+  left:var(--mx); top:665px;
+  font-family:'Note',serif; font-style:italic; font-size:calc(var(--fs-coversub) * 1pt);
+  line-height:18px; color:var(--gold);
+}
+.cover .line{ left:var(--mx); right:var(--mx); top:707px; height:var(--bw); background:rgba(255,255,255,.28); }
+.cover .for{
+  left:var(--mx); top:724px;
+  font-family:'Sign',sans-serif; font-size:calc(var(--fs-micro) * 1pt); line-height:9px;
+  letter-spacing:var(--tr-4); text-transform:uppercase; color:#8fa8a0;
+}
+.cover .who{
+  left:var(--mx); top:741px;
+  font-family:'Sign',sans-serif; font-weight:700; font-size:calc(var(--fs-h3) * 1pt);
+  line-height:13px; letter-spacing:var(--tr-5); text-transform:uppercase;
+}
+.cover .when{
+  right:var(--mx); top:722px; text-align:right;
+  font-family:'Data',monospace; font-size:calc(var(--fs-coverdata) * 1pt);
+  line-height:17px; letter-spacing:-.02em; text-transform:uppercase; color:#b9ccc4;
+}

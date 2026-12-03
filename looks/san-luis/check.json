@@ -1,0 +1,28 @@
+{
+  "html": "book.html",
+  "pdf": "book.pdf",
+  "source": "source.md",
+  "png": "out/pages",
+  "contact": "out/contact.png",
+  "page": ".page",
+  "body": ".body",
+  "head": ".rh",
+  "foot": ".rf",
+  "skip_first": true,
+  "bleed": ".callout",
+  "ignore": ".cover, .cover *, .ghost",
+  "axes": {
+    "label": ".row .k:not(.panel .k), .toc .t, .sec, .callout h4, .shape h3, .hike .kick, .hike h3",
+    "value": ".rows .row .v"
+  },
+  "max_sizes": 25,
+  "min_fill": 0.6,
+  "fonts": [
+    "YoungSerif",
+    "WorkSans",
+    "NationalPark",
+    "GeistMono",
+    "CrimsonPro"
+  ],
+  "max_edges": 2
+}
