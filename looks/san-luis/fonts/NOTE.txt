@@ -1,0 +1,10 @@
+Fonts for the San Luis look.
+
+YoungSerif-Regular.ttf, WorkSans-Regular.ttf, NationalPark-*.ttf,
+GeistMono-*.ttf, CrimsonPro-Italic.ttf
+    Static TrueType files as their projects publish them, unmodified. Each is
+    under the SIL Open Font License; the licence files are beside them.
+
+Young Serif has one weight. The titles use it as it is: asking for a bold
+that has no file makes Chromium fake one and write it into the PDF as drawn
+shapes. See reference/traps.md.
