@@ -1,0 +1,23 @@
+Fonts for the Spain look, and where each came from.
+
+TGHerosCnTT-*.ttf
+    TeX Gyre Heros Condensed (GUST e-foundry), converted from its OpenType/CFF
+    originals to TrueType outlines with scripts/make_ttf.py and given a new
+    family name, as the GUST Font License asks of derived work. Nothing else
+    was changed. Licence: TeXGyre-GUST-FONT-LICENSE.txt.
+    Why converted: Chromium writes CFF fonts into a PDF as drawn shapes, not
+    as type. See reference/traps.md.
+
+Lora-Medium.woff2, Lora-Italic.woff2
+    Lora, static instances (500 upright, 400 italic), Latin subset, unmodified,
+    from the @fontsource/lora package. Licence: Lora-OFL.txt.
+    Why not the variable file: one file holding every weight is the other
+    kind of font Chromium writes as shapes.
+
+IBMPlexSans-Regular.woff2
+    IBM Plex Sans, the foundry's own static file, unmodified, from the
+    @ibm/plex-sans package. Licence: IBMPlexSans-OFL.txt.
+
+SpaceMono-*.woff2
+    Space Mono, Latin subset, from the @fontsource/space-mono package.
+    Licence: SpaceMono-OFL.txt.
