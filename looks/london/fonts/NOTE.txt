@@ -1,0 +1,17 @@
+Fonts for the London look, and where each came from.
+
+TGPagellaTT-*.ttf, TGHerosTT-*.ttf
+    TeX Gyre Pagella and TeX Gyre Heros (GUST e-foundry), converted from their
+    OpenType/CFF originals to TrueType outlines with scripts/make_ttf.py and
+    given a new family name, as the GUST Font License asks of derived work.
+    Nothing else was changed. Licence: TeXGyre-GUST-FONT-LICENSE.txt.
+    Why converted: Chromium writes CFF fonts into a PDF as drawn shapes, not
+    as type. See reference/traps.md.
+
+IBMPlexSans-*.woff2
+    IBM Plex Sans, the foundry's own static files, unmodified, from the
+    @ibm/plex-sans package. Licence: IBMPlexSans-OFL.txt.
+
+SpaceMono-*.woff2
+    Space Mono, Latin subset, from the @fontsource/space-mono package.
+    Licence: SpaceMono-OFL.txt.
